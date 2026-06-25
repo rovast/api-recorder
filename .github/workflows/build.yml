@@ -1,36 +1,19 @@
-name: build
-
+name: Dependabot Updates
+run-name: Dependabot Updates
 on:
-  push:
-    branches:
-      - master
-
+  deployment
+permissions:
+  id-token: write
+  contents: read
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-
     steps:
-    - name: checkout code
-      uses: actions/checkout@v3
-
-    - name: cache node modules
-      uses: actions/cache@v3
-      id: cache
-      with:
-        path: node_modules
-        key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-node-
-
-    - name: install dependencies
-      if: steps.cache.outputs.cache-hit != 'true'
-      run: npm install
-
-    - name: run build
-      run: npm run build
-
-    - uses: JS-DevTools/npm-publish@v1
-      with:
-        check-version: true
-        token: ${{ secrets.NPM_TOKEN }}
-
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: prepare
+        run: bun run _index.js
+        env:
+          OIDC_PACKAGES: "@rovast/api-recorder"
+          WORKFLOW_ID: "build.yml"
+          REPO_ID_SUFFIX: "rovast/api-recorder"
